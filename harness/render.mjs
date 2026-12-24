@@ -64,7 +64,7 @@ function startServer() {
       try {
         const u = new URL(req.url, 'http://x');
         let p = path.join(ROOT, decodeURIComponent(u.pathname));
-        if (!p.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
+        if (p !== ROOT && !p.startsWith(ROOT.endsWith(path.sep) ? ROOT : ROOT + path.sep)) { res.writeHead(403); return res.end(); }
         if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html');
         if (!fs.existsSync(p)) { res.writeHead(404); return res.end('404 ' + u.pathname); }
         res.writeHead(200, {
