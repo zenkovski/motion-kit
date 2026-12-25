@@ -7,5 +7,6 @@ lib/audio/
 films/*/
 !films/.gitkeep
 tests/*/out/
+examples/*/out/
 **/__pycache__/
 ffmpeg2pass-*

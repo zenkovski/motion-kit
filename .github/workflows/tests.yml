@@ -1,0 +1,22 @@
+name: tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  render:
+    # The real thing on a clean Ubuntu without a graphics card: install, then render the example film.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: bash setup.sh
+      - run: bash tools/render_all.sh examples/intro 0.5,1.7,3.3,4.4,5.3,7.5
+      - name: The film has 8 seconds of picture and sound, and no text is cut
+        run: |
+          ffprobe -v error -show_entries stream=codec_type,duration -of csv=p=0 examples/intro/out/video.mp4 | tee streams.txt
+          grep -q '^video,8\.' streams.txt && grep -q '^audio,8\.' streams.txt
+          ! grep "QA t=" examples/intro/out/qa.log
+      - uses: actions/upload-artifact@v4
+        with: { name: intro, path: examples/intro/out/video.mp4 }

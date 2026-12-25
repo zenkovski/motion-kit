@@ -1,0 +1,74 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>motion-kit intro</title></head>
+<body>
+<script type="module">
+// Eight seconds that show the idea of the kit: the picture is a pure function of time.
+// Every time comes from cues.json. audio.py reads the same file, so picture and sound cannot drift apart.
+import { E, clamp, fonts, lerp, rrect, seg, squash, stage, text } from "/lib/mg.js";
+
+const Q = await (await fetch("cues.json")).json(), T = Q.t;
+const W = 1280, H = 720, FLOOR = 470, R = 46;
+const INK = "#111111", PAPER = "#F2F2F0", GREY = "#B9B9B5", BLUE = "#2449FF";
+
+// The ball: a chain of parabolas between the bounce times.
+const HITS = [T.bounce1 - 1.0, T.bounce1, T.bounce2, T.bounce3], HEIGHTS = [330, 190, 90];
+function ball(t) {
+  const x = lerp(-70, 1010, clamp((t - HITS[0]) / (HITS[3] - HITS[0])));
+  for (let i = 0; i < 3; i++) if (t < HITS[i + 1]) {
+    const p = clamp((t - HITS[i]) / (HITS[i + 1] - HITS[i]));
+    return { x, y: FLOOR - R - 4 * HEIGHTS[i] * p * (1 - p) };
+  }
+  return { x, y: FLOOR - R };
+}
+const bump = (t) => HITS.slice(1).reduce((s, hit, i) => s + squash(t, hit, 0.28 / (i + 1), 3, 10), 0);
+
+function partOne(ctx, t) {
+  ctx.fillStyle = GREY; ctx.fillRect(0, FLOOR, W, 3);
+  // The frames before this one stay as outlines, like drawings on an animator's desk.
+  ctx.strokeStyle = GREY; ctx.lineWidth = 2;
+  for (let f = 0; f <= Math.floor(t * 30); f += 3) { const b = ball(f / 30); ctx.beginPath(); ctx.arc(b.x, b.y, R, 0, 7); ctx.stroke(); }
+  const b = ball(t), s = bump(t);
+  ctx.save(); ctx.translate(b.x, b.y + R); ctx.scale(1 + s, 1 - s);   // pivot at the floor
+  ctx.fillStyle = BLUE; ctx.beginPath(); ctx.arc(0, -R, R, 0, 7); ctx.fill(); ctx.restore();
+  text(ctx, "Every frame is a function of time.", 96, 610, { size: 52, weight: 700, family: "Inter", color: INK, align: "left" });
+}
+
+function partTwo(ctx, t) {
+  const p = (at) => seg(t, at, at + 0.5, E.ioQuint);
+  const a = p(T.move1), b = p(T.move2), c = p(T.move3);
+  ctx.save();
+  ctx.translate(lerp(1010, 940, a), lerp(FLOOR - R, 330, a));
+  ctx.rotate((Math.PI / 2) * b);
+  const size = lerp(R * 2, 280, a);
+  rrect(ctx, -size / 2, -size / 2, size, size, lerp(size / 2, 28, b) * (1 - c));
+  ctx.fillStyle = BLUE; ctx.fill(); ctx.restore();
+
+  const shown = "renderAt(t)".slice(0, Math.ceil(11 * seg(t, T.code, T.code + 0.4)));
+  text(ctx, shown, 96, 300, { size: 76, weight: 700, family: "JetBrains Mono", color: INK, align: "left" });
+  if (t > T.code + 0.4) text(ctx, "t = " + t.toFixed(2), 96, 380, { size: 44, weight: 400, family: "JetBrains Mono", color: "#6B6B68", align: "left" });
+
+  // Cue track: one mark for each move, the same times the sound uses.
+  const x = (at) => lerp(96, 620, (at - T.code) / (T.wipe - T.code));
+  ctx.fillStyle = GREY; ctx.fillRect(96, 500, 524, 3);
+  for (const at of [T.move1, T.move2, T.move3]) { ctx.fillStyle = t >= at ? BLUE : GREY; const h = 26 + 60 * squash(t, at, 0.5, 1.5, 6); ctx.fillRect(x(at) - 3, 501 - h / 2, 6, h); }
+  ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x(Math.min(t, T.wipe)), 501, 8, 0, 7); ctx.fill();
+}
+
+function ending(ctx, t) {
+  ctx.fillStyle = BLUE; ctx.beginPath(); ctx.arc(940, 330, E.ioC(seg(t, T.wipe, T.wipe + 0.5)) * 1100, 0, 7); ctx.fill();
+  const rise = (at) => seg(t, at, at + 0.6, E.outExpo);
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 215, W, 190); ctx.clip();
+  text(ctx, "motion-kit", 96, 365 + 190 * (1 - rise(T.title)), { size: 150, weight: 800, family: "Inter", color: "#fff", align: "left", ls: -5 });
+  ctx.restore();
+  text(ctx, "Picture, sound and checks, all from code.", 100, 460, { size: 42, weight: 500, family: "Inter", color: "#fff", align: "left", alpha: rise(T.sub) });
+}
+
+stage((ctx, t) => {
+  ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
+  if (t < T.code) partOne(ctx, t); else partTwo(ctx, t);
+  if (t >= T.wipe) ending(ctx, t);
+}, { w: W, h: H, duration: Q.duration, mb: 2 });
+await fonts([["Inter", "Inter.ttf", { weight: "100 900" }], ["JetBrains Mono", "JetBrainsMono.ttf", { weight: "100 800" }]]);
+window.__go();
+</script>
+</body></html>

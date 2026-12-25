@@ -144,7 +144,7 @@ Recipes: `pop`, `explainer`, `future_bass`, `synthwave`, `darksynth`, `techno`, 
   ctx.fillStyle = next; ctx.beginPath(); ctx.arc(ex, ey, E.ioC(seg(t, a, a + 0.45)) * 2300, 0, 7); ctx.fill();
   // words popping in, 2–3 frames apart, measured so they never overlap at overshoot
   ```
-- **Sound:** `pop` or `explainer`; SFX `pop('bubble'|'mouth'|'soft')`, `blip`, `swish`, `whoosh('soft')`, `click`, `transition('swish_pop')`, `chime` on the hero.
+- **Sound:** `pop` or `explainer`; SFX `pop('bubble'|'mouth'|'soft')`, `blip`, `swish`, `whoosh(kind='soft')`, `click`, `transition('swish_pop')`, `chime` on the hero.
 - **Reference code:** `.mgsrc/demos/01-flat-vector/index.html`, spec `.mgsrc/prompts/01-flat-vector.md`.
 
 ### B — Pixel Art
@@ -174,7 +174,7 @@ Recipes: `pop`, `explainer`, `future_bass`, `synthwave`, `darksynth`, `techno`, 
   // glass card: rrect fill rgba(255,255,255,.04), top 35 % white gradient .07→0, stroke rgba(255,255,255,.12)
   // camera: ctx.translate(540,960); ctx.scale(z,z); ctx.translate(-camX,-camY) with keys eased by E.ioQuint
   ```
-- **Sound:** `darksynth` or `techno` (calmer: `ambient(flavor='product')`); SFX `typing('soft')` on labels, `text_hit('slam'|'glitch')` + `impact('punch')` (different each time) on hook words, rising tonal `blip` per item in key, `whoosh('air')` on camera moves, `data_chirp` on charts, `impact('cinematic'|'trailer')` on the hero and CTA, `shimmer_hit` on the invite.
+- **Sound:** `darksynth` or `techno` (calmer: `ambient(flavor='product')`); SFX `typing('soft')` on labels, `text_hit('slam'|'glitch')` + `impact('punch')` (different each time) on hook words, rising tonal `blip` per item in key, `whoosh(kind='air')` on camera moves, `data_chirp` on charts, `impact('cinematic'|'trailer')` on the hero and CTA, `shimmer_hit` on the invite.
 - **Reference code:** `.mgsrc/demos/22-hud/`, `.mgsrc/demos/12-aurora-glass/` (glass), `.mgsrc/demos/19-paperclip/` (camera over a big canvas, charts).
 
 ## 9. QA before posting
