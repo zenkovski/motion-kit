@@ -2,6 +2,8 @@
 
 [![tests](https://github.com/zenkovski/motion-kit/actions/workflows/tests.yml/badge.svg)](https://github.com/zenkovski/motion-kit/actions/workflows/tests.yml)
 
+> **This is an older version.** It still works, but I have moved on from it. A better one will replace it here.
+
 Make motion-design films as code. A web page draws each frame, a Python script composes the sound, and ffmpeg joins them. There is no timeline to click and no video generator. The kit is written so that an AI agent can use it on a plain Linux server without a graphics card.
 
 [![An eight-second film: a ball bounces, turns into a square and opens the title motion-kit](docs/intro.webp)](https://github.com/zenkovski/motion-kit/raw/main/docs/intro.mp4)
